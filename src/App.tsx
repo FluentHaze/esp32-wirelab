@@ -5,6 +5,7 @@ import { baseParts, ensureInstance, partType } from './catalog';
 import { i2cTests } from './hardwareCatalog';
 import { HardwareLibrary } from './HardwareLibrary';
 import { readWorkspaceDraft } from './workspaceDraft';
+import { readThemePreference, saveThemePreference } from './themePreference';
 import { Plus, Trash2, Cable, Eye, EyeOff, X, Info, Power, Minus, RotateCcw } from 'lucide-react';
 import { themeArtwork } from './themeArtwork';
 import './theme-toggle.css';
@@ -15,17 +16,11 @@ export default function App() {
   const engine = useRef<ReturnType<typeof mountSimulation> | null>(null);
   const [zoom, setZoom] = useState(100);
   const [fitPitch, setFitPitch] = useState(18);
-  const [isDark, setIsDark] = useState(false);
-  const [theme, setTheme] = useState(() => {
-    const saved = localStorage.getItem('esp32-theme');
-    if (saved === 'dark' || saved === 'light') return saved;
-    if (matchMedia('(prefers-color-scheme: dark)').matches) return 'dark';
-    return 'light';
-  });
+  const [theme, setTheme] = useState(readThemePreference);
+  const isDark = theme === 'dark';
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
-    setIsDark(theme === 'dark');
-    localStorage.setItem('esp32-theme', theme);
+    saveThemePreference(theme);
   }, [theme]);
   const [draft] = useState(readWorkspaceDraft);
   const [added, setAdded] = useState<string[]>(() => draft?.added ?? []);
