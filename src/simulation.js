@@ -1061,10 +1061,6 @@ export function mountSimulation(root, draft, setBoardCount, openDetails, setDevi
     (target ?? holes.get(holeId(board, col, row + next)))?.button.focus();
   });
   onGlobal(document, 'keydown', (event) => {
-    if (event.key === 'Tab' && !event.metaKey && !event.ctrlKey && !event.altKey) {
-      event.preventDefault();
-      return;
-    }
     if (root.querySelector('dialog[open]')) return;
     if (event.key === 'Escape') cancel();
     if (event.defaultPrevented || event.isComposing || event.shiftKey || event.altKey) return;
@@ -1074,6 +1070,12 @@ export function mountSimulation(root, draft, setBoardCount, openDetails, setDevi
     )
       return;
     if ((event.key === 'Enter' || event.key === 'Return') && !event.metaKey && !event.ctrlKey) {
+      // Let native controls activate themselves; the power shortcut is for the workbench.
+      if (
+        event.target instanceof Element &&
+        event.target.closest('button, a[href], summary, [role="button"], [role="menuitem"]')
+      )
+        return;
       event.preventDefault();
       if (!event.repeat) byId('test').click();
       return;
